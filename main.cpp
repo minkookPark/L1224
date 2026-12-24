@@ -6,79 +6,130 @@
 #define MAX_Y_SIZE	10
 #define MAX_X_SIZE	10
 
-
-
 using namespace std;
+
+//Declare
+void Input();
+void Render();
+void Tick();
+bool Battle();
+
+bool bRunning = true;
+
+struct FVector2D
+{
+	int X;
+	int Y;
+};
+
+typedef struct _CharacterInfo
+{
+	FVector2D Location;
+	char Shape;
+
+	int Attack;
+	int HP;
+	float Percent;
+	int KillCount;
+} FCharacterInfo;
+
+
+FCharacterInfo PlayerInfo{ 1,1,'P', 30, 100, 0.7f, 0};
+FCharacterInfo MonsterInfo{ 8,8,'M', 20, 100 , 0.5f, 0};
+
+int Key = 0;
+
+int MonsterExcuteMoveTick = 10;
+int MonsterTickCount = 1;
+
+int Map[MAX_Y_SIZE][MAX_X_SIZE] =
+{
+	{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,0,0,0,0,0,0,0,0,1 },
+	{ 1,1,1,1,1,1,1,1,1,1 },
+};
+
+char MapData[10] = { ' ', '#', };
+int NextPlayerX = 0;
+int NextPlayerY = 0;
+
+int NextMonsterX = 0;
+int NextMonsterY = 0;
+
 
 int main()
 {
-	bool bRunning = true;
+	PlayerInfo.Location.X = 1;
+	PlayerInfo.Location.Y = 1;
+	PlayerInfo.Shape = 'P';
+	FCharacterInfo MonsterInfo;
 
-	int PlayerX = 1;
-	int PlayerY = 1;
-	char PlayerShape = 'P';
-
-	int MonsterX = 8;
-	int MonsterY = 8;
-	char MonsterShape = 'M';
-
-	int Map[MAX_Y_SIZE][MAX_X_SIZE] =
-	{
-		{1,1,1,1,1,1,1,1,1,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,0,0,0,0,0,0,0,0,1},
-		{1,1,1,1,1,1,1,1,1,1},
-	};
-
-	char MapData[10] = { ' ', '#', };
-
+	//Logic Start
 	while (bRunning)
 	{
-		//Input
-		int Key = 0;
-		int NextPlayerX = PlayerX;
-		int NextPlayerY = PlayerY;
+		Input();
+		Tick();
+		Render();
+	}
+	return 0;
+}
 
-		int NextMonsterX = MonsterX;
-		int NextMonsterY = MonsterY;
+//Implementation, Define
+void Input()
+{
+	Key = 0;
 
-		if (_kbhit())
-		{
-			Key = _getch();
-		}
+	if (_kbhit())
+	{
+		Key = _getch();
+	}
 
-		//Tick
 
-		switch (Key)
-		{
-			//w
-		case 119: case 87:
-			NextPlayerY--;
+
+}
+void Tick()
+{
+	NextPlayerX = PlayerInfo.Location.X;
+	NextPlayerY = PlayerInfo.Location.Y;
+
+	NextMonsterX = MonsterInfo.Location.X;
+	NextMonsterY = MonsterInfo.Location.Y;
+
+
+	switch (Key)
+	{
+		//w
+	case 119: case 87:
+		NextPlayerY--;
 		break;
-			//a
-		case 97: case 65:
-			NextPlayerX--;
-			break;
-			//s
-		case 115: case 83:
-			NextPlayerY++;
-			break;
-			//d
-		case 100: case 68:
-			NextPlayerX++;
-			break;
-		case 27:
-			return 0;
-		default:
-			break;
-		}
+		//a
+	case 97: case 65:
+		NextPlayerX--;
+		break;
+		//s
+	case 115: case 83:
+		NextPlayerY++;
+		break;
+		//d
+	case 100: case 68:
+		NextPlayerX++;
+		break;
+	case 27:
+		bRunning = false;
+	default:
+		break;
+	}
 
+
+	if (MonsterTickCount % MonsterExcuteMoveTick == 0)
+	{
 		int MonsterMove = rand() % 4;
 
 		switch (MonsterMove)
@@ -93,48 +144,99 @@ int main()
 			NextMonsterY++;
 			break;
 		case 3:
-			NextMonsterX++; 
-				break;
+			NextMonsterX++;
+			break;
 		default:
 			break;
 		}
 
-		if (Map[NextPlayerY][NextPlayerX] == 0)
+		MonsterTickCount = 0;
+	}
+
+	if (Map[NextPlayerY][NextPlayerX] == 0)
+	{
+		PlayerInfo.Location.X = NextPlayerX;
+		PlayerInfo.Location.Y = NextPlayerY;
+	}
+
+	if (Map[NextMonsterY][NextMonsterX] == 0)
+	{
+		MonsterInfo.Location.X = NextMonsterX;
+		MonsterInfo.Location.Y = NextMonsterY;
+	}
+
+	if (MonsterInfo.Location.X == PlayerInfo.Location.X &&
+		MonsterInfo.Location.Y == PlayerInfo.Location.Y)
+	{
+		if (Battle())
 		{
-			PlayerX = NextPlayerX;
-			PlayerY = NextPlayerY;
+
 		}
-
-		if (Map[NextMonsterY][NextMonsterX] == 0)
+		else
 		{
-			MonsterX = NextMonsterX;
-			MonsterY = NextMonsterY;
-		}
-
-
-		//Render
-		system("cls");
-		for (int Y = 0; Y < MAX_Y_SIZE; ++Y)
-		{
-			for (int X = 0; X < MAX_Y_SIZE; ++X)
-			{
-				if (PlayerX == X && PlayerY == Y)
-				{
-					cout << PlayerShape << " ";
-				}
-				else if (MonsterX == X && MonsterY == Y)
-				{
-					cout << MonsterShape << " ";
-				}
-				else
-				{
-					cout << MapData[Map[Y][X]] << " ";
-				}
-			}
-			cout << endl;
+			bRunning = false;
 		}
 
 	}
 
-	return 0;
+	MonsterTickCount++;
+}
+void Render()
+{
+	system("cls");
+	for (int Y = 0; Y < MAX_Y_SIZE; ++Y)
+	{
+		for (int X = 0; X < MAX_Y_SIZE; ++X)
+		{
+			if (PlayerInfo.Location.X == X &&
+				PlayerInfo.Location.Y == Y)
+			{
+				cout << PlayerInfo.Shape << " ";
+			}
+			else if (MonsterInfo.Location.X == X &&
+				MonsterInfo.Location.Y == Y)
+			{
+				cout << MonsterInfo.Shape << " ";
+			}
+			else
+			{
+				cout << MapData[Map[Y][X]] << " ";
+			}
+		}
+		cout << endl;
+	}
+
+	cout << "Player Kill Count : " << PlayerInfo.KillCount << endl;
+	cout << "Monster Kill Count : " << MonsterInfo.KillCount << endl;
+}
+
+
+
+bool Battle()
+{
+	PlayerInfo.HP = 100;
+	MonsterInfo.HP = 50;
+
+
+
+	float PlayerDamage = (float)(rand() % 100 + 1) / 100.0f;
+	float MonsterDamage = (float)(rand() % 100 + 1) / 100.0f;
+
+	while (PlayerInfo.HP > 0 && MonsterInfo.HP > 0)
+	{
+		MonsterInfo.HP -= (int)(PlayerInfo.Attack * PlayerDamage);
+		PlayerInfo.HP -= (int)(MonsterInfo.Attack * MonsterDamage);
+	}
+
+	if (PlayerInfo.HP <= 0)
+	{
+		MonsterInfo.KillCount++;
+		return true;
+	}
+	else if (MonsterInfo.HP <= 0)
+	{
+		PlayerInfo.KillCount++;
+		return true;
+	}
+
 }
