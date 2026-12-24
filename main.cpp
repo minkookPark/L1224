@@ -6,6 +6,9 @@
 #define MAX_Y_SIZE	10
 #define MAX_X_SIZE	10
 
+#define GAMESTATE_NONE 0
+#define	GAMESTATE_BATTLE 1
+
 using namespace std;
 
 //Declare
@@ -15,6 +18,10 @@ void Tick();
 bool Battle();
 
 bool bRunning = true;
+
+
+void PlayerInit();
+void MonsterInit();
 
 struct FVector2D
 {
@@ -62,6 +69,8 @@ int NextPlayerY = 0;
 
 int NextMonsterX = 0;
 int NextMonsterY = 0;
+
+int GameState = 0;
 
 
 int main()
@@ -183,27 +192,40 @@ void Tick()
 }
 void Render()
 {
-	system("cls");
-	for (int Y = 0; Y < MAX_Y_SIZE; ++Y)
+	switch (GameState)
 	{
-		for (int X = 0; X < MAX_Y_SIZE; ++X)
+	case GAMESTATE_NONE:
+		system("cls");
+		for (int Y = 0; Y < MAX_Y_SIZE; ++Y)
 		{
-			if (PlayerInfo.Location.X == X &&
-				PlayerInfo.Location.Y == Y)
+			for (int X = 0; X < MAX_Y_SIZE; ++X)
 			{
-				cout << PlayerInfo.Shape << " ";
+				if (PlayerInfo.Location.X == X &&
+					PlayerInfo.Location.Y == Y)
+				{
+					cout << PlayerInfo.Shape << " ";
+				}
+				else if (MonsterInfo.Location.X == X &&
+					MonsterInfo.Location.Y == Y)
+				{
+					cout << MonsterInfo.Shape << " ";
+				}
+				else
+				{
+					cout << MapData[Map[Y][X]] << " ";
+				}
 			}
-			else if (MonsterInfo.Location.X == X &&
-				MonsterInfo.Location.Y == Y)
-			{
-				cout << MonsterInfo.Shape << " ";
-			}
-			else
-			{
-				cout << MapData[Map[Y][X]] << " ";
-			}
+			cout << endl;
 		}
-		cout << endl;
+		break;
+	case GAMESTATE_BATTLE:
+	{
+		cout << "aa" << endl;
+	}
+
+		break;
+	default:
+		break;
 	}
 
 	cout << "Player Kill Count : " << PlayerInfo.KillCount << endl;
@@ -214,9 +236,15 @@ void Render()
 
 bool Battle()
 {
+	GameState = GAMESTATE_BATTLE;
 	PlayerInfo.HP = 100;
-	MonsterInfo.HP = 50;
+	MonsterInfo.HP = 100;
 
+	int PlayerInput = 0;
+
+	cout << "1: Attack , 2: Defence" << endl;
+
+	cin >> PlayerInput;
 
 
 	float PlayerDamage = (float)(rand() % 100 + 1) / 100.0f;
@@ -224,19 +252,53 @@ bool Battle()
 
 	while (PlayerInfo.HP > 0 && MonsterInfo.HP > 0)
 	{
-		MonsterInfo.HP -= (int)(PlayerInfo.Attack * PlayerDamage);
-		PlayerInfo.HP -= (int)(MonsterInfo.Attack * MonsterDamage);
+		switch (PlayerInput)
+		{
+		case 1:
+			MonsterInfo.HP -= (int)(PlayerInfo.Attack * PlayerDamage);
+			PlayerInfo.HP -= (int)(MonsterInfo.Attack * MonsterDamage);
+			break;
+		case 2:
+			MonsterInfo.HP -= (int)(PlayerInfo.Attack * PlayerDamage);
+			 PlayerInfo.HP -= (int)((MonsterInfo.Attack * MonsterDamage) * 0.7);
+			break;
+		default:
+			break;
+		}
+
+		cout << "Player HP : " << PlayerInfo.HP << endl;
+		cout << "Monster HP : " << MonsterInfo.HP << endl;
+
 	}
 
 	if (PlayerInfo.HP <= 0)
 	{
 		MonsterInfo.KillCount++;
+		GameState = GAMESTATE_NONE;
+		PlayerInit();
 		return true;
 	}
 	else if (MonsterInfo.HP <= 0)
 	{
 		PlayerInfo.KillCount++;
+		GameState = GAMESTATE_NONE;
+		MonsterInit();
 		return true;
 	}
 
+
+}
+
+void PlayerInit()
+{
+	PlayerInfo.Location.X = 1;
+	PlayerInfo.Location.Y = 1;
+	PlayerInfo.HP = 100;
+}
+
+void MonsterInit()
+{
+	MonsterInfo.Location.X = 8;
+	MonsterInfo.Location.Y = 8;
+	MonsterInfo.HP = 100;
 }
