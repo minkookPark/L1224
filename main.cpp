@@ -51,11 +51,7 @@ int main()
 		if (_kbhit())
 		{
 			Key = _getch();
-			Key = tolower(Key);
 		}
-
-
-
 
 		//Tick
 
@@ -63,11 +59,9 @@ int main()
 		{
 			//w
 		case 119: case 87:
-		{
 			NextPlayerY--;
-		}
 		break;
-		//a
+			//a
 		case 97: case 65:
 			NextPlayerX--;
 			break;
@@ -79,6 +73,8 @@ int main()
 		case 100: case 68:
 			NextPlayerX++;
 			break;
+		case 27:
+			return 0;
 		default:
 			break;
 		}
